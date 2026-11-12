@@ -350,7 +350,7 @@ export async function startApp(store, { demo = false } = {}) {
     const ok = await store.vote(vote.code, note);
     if (ok) {
       $('vote-status').className = 'hint is-ok';
-      $('vote-status').textContent = 'Note enregistrée';
+      $('vote-status').textContent = 'Note enregistrée, merci ! Le commentaire ci-dessous est facultatif.';
     } else {
       vote.note = previous;
       paintStars();

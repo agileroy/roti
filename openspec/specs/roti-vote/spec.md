@@ -6,7 +6,7 @@ La vue participant : note en étoiles et libellés, commentaire facultatif, modi
 ## Requirements
 
 ### Requirement: Note en étoiles
-La vue participant SHALL afficher le titre du ROTI et 5 étoiles cliquables ; cliquer sur la n-ième étoile donne la note n. La note SHALL être enregistrée au clic, avec la confirmation « Note enregistrée ». Les étoiles SHALL être utilisables au clavier (flèches) et au doigt (au moins 44 × 44 px).
+La vue participant SHALL afficher le titre du ROTI et 5 étoiles cliquables ; cliquer sur la n-ième étoile donne la note n. La note SHALL être enregistrée au clic, sans autre validation (la page le dit sous les étoiles), avec la confirmation « Note enregistrée, merci ! Le commentaire ci-dessous est facultatif. ». Le bouton du commentaire SHALL s'appeler « Envoyer le commentaire », pour ne pas laisser croire qu'il faut écrire un commentaire pour valider sa note. Les étoiles SHALL être utilisables au clavier (flèches) et au doigt (au moins 44 × 44 px).
 
 #### Scenario: Premier vote
 - **GIVEN** un participant dans une salle aux votes ouverts
