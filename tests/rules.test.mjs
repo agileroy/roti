@@ -14,18 +14,24 @@ test('fichier JSON formaté sur deux espaces', () => {
   assert.equal(text, `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
 });
 
-test('projet dédié : le fichier ne contient que la branche roti, tout le reste est fermé', () => {
+test('projet partagé avec la météo : exactement les branches roti et meteo, tout le reste est fermé', () => {
   assert.equal(ROOT, 'roti');
-  assert.deepEqual(Object.keys(rules).sort(), ['.read', '.write', 'roti']);
+  assert.deepEqual(Object.keys(rules).sort(), ['.read', '.write', 'meteo', 'roti']);
   assert.equal(rules['.read'], false);
   assert.equal(rules['.write'], false);
 });
 
 test('la branche roti ne fait référence qu\'à elle-même', () => {
   const json = JSON.stringify(branch);
-  for (const other of ['skillMatrix', 'wheelOfChance', 'movingMotivators', 'rolesGame', 'eventsGame', 'incrementGame', "'room/"]) {
+  for (const other of ['skillMatrix', 'wheelOfChance', 'movingMotivators', 'rolesGame', 'eventsGame', 'incrementGame', "'room/", "'meteo/"]) {
     assert.ok(!json.includes(other), other);
   }
+});
+
+test('la branche meteo ne fait référence qu\'à elle-même', () => {
+  const paths = JSON.stringify(rules.meteo).match(/root\.child\('[^']*/g) ?? [];
+  assert.ok(paths.length > 0);
+  for (const path of paths) assert.ok(path.startsWith("root.child('meteo/"), path);
 });
 
 test('le code de salle des règles correspond à l\'alphabet de l\'outil', () => {

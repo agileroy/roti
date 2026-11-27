@@ -27,14 +27,14 @@ Le VPN de l'entreprise (proxy Zscaler) bloque GitHub Pages et Firebase : voter d
 
 ## Architecture
 
-Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages, polices système, ni CDN ni traceur. Seul service tiers : Firebase Realtime Database (connexion anonyme), dans un projet Firebase propre au ROTI (`roti-vleroy`).
+Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages, polices système, ni CDN ni traceur. Seul service tiers : Firebase Realtime Database (connexion anonyme), dans le projet Firebase `roti-vleroy`, partagé avec la [Météo du sprint](https://github.com/agileroy/meteo-sprint) (jouée dans les mêmes rétros).
 
 - `site/js/roti-core.js` : logique pure (libellés, code de salle, validations, moyenne, répartition, liste « Mes ROTI »), testée avec Node.js ;
 - `site/js/roti-store.js` : actions sur la base (création, purge, vote, commentaire, révélation, réouverture, suppression, présence) ; chaque rôle ne lit que les nœuds qui lui sont permis ;
 - `site/js/firebase-db.js` (seul module qui parle à Firebase), `site/js/memory-db.js` (même interface en mémoire, pour les tests et le mode démo), `site/js/firebase-config.js` ;
 - `site/js/ui.js` : accueil, vue participant et vue animateur ; `site/js/theme.js` : thème clair ou sombre ; `site/js/app.js` : point d'entrée ;
 - `site/vendor/qrcode-generator-1.4.4.js` : QR code de la salle (licence MIT) ;
-- `database.rules.json` : règles de sécurité de la base, limitées à la branche `roti` (projet désigné par `firebase.json` et `.firebaserc`). Elles sont publiées automatiquement à chaque push sur `main`, après les tests, par le job `rules` du workflow (Firebase CLI avec le compte de service du secret `FIREBASE_SERVICE_ACCOUNT`) ; sans ce secret, le job est sauté avec un avertissement et les règles sont à publier à la main dans la console Firebase.
+- `database.rules.json` : règles de sécurité de la base, avec la branche `roti` et la branche `meteo` de la Météo du sprint (projet désigné par `firebase.json` et `.firebaserc`). Ce dépôt est le seul à publier les règles du projet : toute modification de la branche `meteo` se fait ici, avec ses tests (`tests/meteo-rules.test.mjs`). Elles sont publiées automatiquement à chaque push sur `main`, après les tests, par le job `rules` du workflow (Firebase CLI avec le compte de service du secret `FIREBASE_SERVICE_ACCOUNT`) ; sans ce secret, le job est sauté avec un avertissement et les règles sont à publier à la main dans la console Firebase.
 
 Données de la branche `roti` :
 
