@@ -10,5 +10,5 @@
 
 ## 3. Publication
 
-- [ ] 3.1 Pousser sur `main`. Vérification : jobs `test`, `rules` et `deploy` réussis, branche `meteo` visible dans l'onglet Règles de `roti-vleroy`.
-- [ ] 3.2 Créer, voter, révéler puis supprimer un ROTI de test sur le site publié. Vérification : ROTI inchangé pour l'utilisateur.
+- [x] 3.1 Pousser sur `main`. Vérification : jobs `test`, `rules` et `deploy` réussis, branche `meteo` visible dans l'onglet Règles de `roti-vleroy`.  Fait le 27 novembre 2026 : workflow réussi (commit be488e6), « rules for database roti-vleroy-default-rtdb released successfully ».
+- [x] 3.2 Créer, voter, révéler puis supprimer un ROTI de test sur le site publié. Vérification : ROTI inchangé pour l'utilisateur. Fait le 27 novembre 2026 : ROTI de test créé, voté (4,0 / 5), révélé puis supprimé sur le site publié.
