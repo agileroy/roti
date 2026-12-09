@@ -77,3 +77,21 @@ test('purge : une partie de plus de 24 heures se supprime par n\'importe qui', a
   await other.update('quizz', { [`games/${CODE}`]: null, [`expiry/${CODE}`]: null });
   assert.equal(server.read(game), null);
 });
+
+test('battle royale : vies, duels et résultats écrits par l\'animateur seul', async () => {
+  const { server, db } = setup();
+  const host = db('host');
+  await createGame(host);
+  await host.update(`${game}/meta`, { mode: 'battle', lives: 3 });
+  const alice = db('alice');
+  await rejects(alice.set(`${game}/battle/lives/alice`, 5));
+  await rejects(host.set(`${game}/meta/lives`, 6));
+  await host.update(game, {
+    'battle/lives/alice': 3, 'battle/lives/bob': 2,
+    'battle/duels/0': [['alice', 'bob']],
+    'battle/results/0/bob': { lost: true, reason: 'slower', lives: 2 },
+    'battle/out/carol': 0, 'battle/sudden/alice': true, 'battle/winners/alice': true,
+  });
+  await rejects(host.set(`${game}/battle/results/0/alice`, { lost: false, reason: 'cheat', lives: 3 }));
+  assert.equal(server.read(`${game}/battle/lives/bob`), 2);
+});
