@@ -1,0 +1,79 @@
+// Branche quizz de database.rules.json (quiz des rétros, dépôt quizz) : parcours rejoués sur le serveur en mémoire
+// soumis aux règles par le simulateur de tests/rules-sim.mjs. Les parcours complets, avec le code du quiz, sont
+// testés dans le dépôt quizz sous une copie de ce fichier (tests/database.rules.json).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createMemoryServer } from '../site/js/memory-db.js';
+import { createRulesChecker } from './rules-sim.mjs';
+
+const rulesJson = JSON.parse(await readFile(new URL('../database.rules.json', import.meta.url), 'utf8'));
+const checker = createRulesChecker(rulesJson);
+const DAY = 24 * 3600 * 1000;
+const CODE = 'ABCD';
+const game = `quizz/games/${CODE}`;
+
+function setup() {
+  let clock = 1_800_000_000_000;
+  const server = createMemoryServer({ now: () => clock, rules: checker });
+  return { server, db: (uid) => server.client(uid), tick: (ms) => { clock += ms; } };
+}
+
+const rejects = (promise) => assert.rejects(promise, /PERMISSION_DENIED/);
+const QUESTION = { q: 'Capitale du Canada ?', a: ['Toronto', 'Ottawa', 'Montréal', 'Vancouver'], t: 10 };
+
+async function createGame(host) {
+  assert.ok(await host.claim(`quizz/expiry/${CODE}`, { createdAt: host.TIMESTAMP, hostUid: host.uid }));
+  await host.update(game, {
+    meta: { hostUid: host.uid, createdAt: 1, themeId: 'test', title: 'Test', total: 1, status: 'lobby' },
+    questions: [QUESTION],
+    secret: [{ c: 1, x: 'Ottawa est la capitale fédérale.' }],
+  });
+}
+
+test('thème : toute personne connectée l\'écrit, la base refuse une question mal formée', async () => {
+  const { db } = setup();
+  const alice = db('alice');
+  const theme = { meta: { title: 'Test', count: 1, updatedAt: alice.TIMESTAMP }, questions: [{ ...QUESTION, c: 1 }] };
+  await alice.set('quizz/themes/test', theme);
+  await rejects(alice.set('quizz/themes/test', { ...theme, questions: [{ ...QUESTION, c: 4 }] }));
+  await rejects(alice.set('quizz/themes/Mauvais_Id', theme));
+  await rejects(db(null).set('quizz/themes/test2', theme));
+});
+
+test('partie : bonne réponse cachée, une réponse par joueur pendant le compte à rebours, scores par l\'animateur', async () => {
+  const { server, db, tick } = setup();
+  const host = db('host');
+  await createGame(host);
+  const alice = db('alice');
+  await rejects(alice.get(`${game}/secret`));
+  await rejects(alice.set(`${game}/meta/status`, 'end'));
+  await alice.update(`${game}/players/alice`, { pseudo: 'Alice', avatar: '🦊', joinedAt: alice.TIMESTAMP });
+  await rejects(alice.set(`${game}/answers/0/alice`, { choice: 1, at: alice.TIMESTAMP }));
+  await host.update(`${game}/meta`, { status: 'question', current: '0', startedAt: host.TIMESTAMP, duration: 10 });
+  await rejects(db('eve').set(`${game}/answers/0/eve`, { choice: 1, at: alice.TIMESTAMP }));
+  await alice.set(`${game}/answers/0/alice`, { choice: 1, at: alice.TIMESTAMP });
+  await rejects(alice.set(`${game}/answers/0/alice`, { choice: 2, at: alice.TIMESTAMP }));
+  await rejects(alice.get(`${game}/answers/0`));
+  const bob = db('bob');
+  await bob.update(`${game}/players/bob`, { pseudo: 'Bob', avatar: '🐼', joinedAt: bob.TIMESTAMP });
+  tick(12_500);
+  await rejects(bob.set(`${game}/answers/0/bob`, { choice: 1, at: bob.TIMESTAMP }));
+  await rejects(alice.set(`${game}/scores/alice`, { total: 9999, last: 1000, correct: true, answered: true, streak: 1 }));
+  await host.update(game, {
+    'reveals/0': { c: 1, counts: [0, 1, 0, 0] },
+    'scores/alice': { total: 1000, last: 1000, correct: true, answered: true, streak: 1 },
+    'meta/status': 'reveal',
+  });
+  assert.equal(server.read(`${game}/scores/alice/total`), 1000);
+});
+
+test('purge : une partie de plus de 24 heures se supprime par n\'importe qui', async () => {
+  const { server, db, tick } = setup();
+  await createGame(db('host'));
+  const other = db('other');
+  await rejects(other.update('quizz', { [`games/${CODE}`]: null, [`expiry/${CODE}`]: null }));
+  tick(DAY + 1000);
+  await other.update('quizz', { [`games/${CODE}`]: null, [`expiry/${CODE}`]: null });
+  assert.equal(server.read(game), null);
+});
