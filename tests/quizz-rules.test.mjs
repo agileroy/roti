@@ -16,7 +16,7 @@ const game = `quizz/games/${CODE}`;
 function setup() {
   let clock = 1_800_000_000_000;
   const server = createMemoryServer({ now: () => clock, rules: checker });
-  return { server, db: (uid) => server.client(uid), tick: (ms) => { clock += ms; } };
+  return { server, db: (uid, token) => server.client(uid, token), tick: (ms) => { clock += ms; } };
 }
 
 const rejects = (promise) => assert.rejects(promise, /PERMISSION_DENIED/);
@@ -34,14 +34,36 @@ async function createGame(host) {
 test('thème : toute personne connectée l\'écrit, la base refuse une question mal formée', async () => {
   const { db } = setup();
   const alice = db('alice');
-  const theme = { meta: { title: 'Test', count: 1, updatedAt: alice.TIMESTAMP }, questions: [{ ...QUESTION, c: 1 }] };
+  const theme = { meta: { title: 'Test', count: 1, updatedAt: alice.TIMESTAMP, owner: 'alice' }, questions: [{ ...QUESTION, c: 1 }] };
+  await alice.set('quizz/themes/test', theme);
   await alice.set('quizz/themes/test', theme);
   await rejects(alice.set('quizz/themes/test', { ...theme, questions: [{ ...QUESTION, c: 4 }] }));
   await rejects(alice.set('quizz/themes/Mauvais_Id', theme));
+  await rejects(alice.set('quizz/themes/test2', { ...theme, meta: { ...theme.meta, owner: 'bob' } }));
+  await rejects(alice.set('quizz/themes/test3', { ...theme, meta: { title: 'Test', count: 1, updatedAt: alice.TIMESTAMP } }));
   await rejects(db(null).set('quizz/themes/test2', theme));
 });
 
-test('partie : bonne réponse cachée, une réponse par joueur pendant le compte à rebours, scores par l\'animateur', async () => {
+test('thème : son auteur le remplace, seul l\'administrateur le supprime ou remplace celui d\'un autre', async () => {
+  const { db } = setup();
+  const alice = db('alice');
+  const bob = db('bob');
+  const theme = (owner) => ({ meta: { title: 'Test', count: 1, updatedAt: alice.TIMESTAMP, owner }, questions: [{ ...QUESTION, c: 1 }] });
+  await alice.set('quizz/themes/test', theme('alice'));
+  await rejects(bob.set('quizz/themes/test', theme('bob')));
+  await rejects(bob.remove('quizz/themes/test'));
+  await rejects(alice.remove('quizz/themes/test'));
+  const usurper = db('mallory', { email: 'vinchou59@gmail.com', email_verified: false });
+  await rejects(usurper.remove('quizz/themes/test'));
+  await rejects(db('carol', { email: 'carol@example.com', email_verified: true }).remove('quizz/themes/test'));
+  const admin = db('vincent', { email: 'vinchou59@gmail.com', email_verified: true });
+  await admin.set('quizz/themes/test', theme('vincent'));
+  await rejects(alice.set('quizz/themes/test', theme('alice')));
+  await admin.remove('quizz/themes/test');
+  assert.equal(await alice.get('quizz/themes/test'), null);
+});
+
+test('partie : bonne réponse cachée, une réponse modifiable par joueur pendant le compte à rebours, scores par l\'animateur', async () => {
   const { server, db, tick } = setup();
   const host = db('host');
   await createGame(host);
@@ -53,7 +75,11 @@ test('partie : bonne réponse cachée, une réponse par joueur pendant le compte
   await host.update(`${game}/meta`, { status: 'question', current: '0', startedAt: host.TIMESTAMP, duration: 10 });
   await rejects(db('eve').set(`${game}/answers/0/eve`, { choice: 1, at: alice.TIMESTAMP }));
   await alice.set(`${game}/answers/0/alice`, { choice: 1, at: alice.TIMESTAMP });
-  await rejects(alice.set(`${game}/answers/0/alice`, { choice: 2, at: alice.TIMESTAMP }));
+  // Changement d'avis permis pendant la question ; recliquer la même réponse ne change rien (son heure reste).
+  await rejects(alice.set(`${game}/answers/0/alice`, { choice: 1, at: alice.TIMESTAMP }));
+  await alice.set(`${game}/answers/0/alice`, { choice: 2, at: alice.TIMESTAMP });
+  await rejects(alice.remove(`${game}/answers/0/alice`));
+  await alice.set(`${game}/answers/0/alice`, { choice: 1, at: alice.TIMESTAMP });
   await rejects(alice.get(`${game}/answers/0`));
   const bob = db('bob');
   await bob.update(`${game}/players/bob`, { pseudo: 'Bob', avatar: '🐼', joinedAt: bob.TIMESTAMP });
