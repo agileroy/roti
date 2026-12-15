@@ -46,10 +46,27 @@
 
     <!-- Accueil -->
     <section class="screen" id="screen-home" hidden>
-      <div class="home-intro">
-        <h1>Combien vous a rapporté le temps passé&nbsp;?</h1>
-        <p class="muted">En fin de réunion, chacun note de 1 à 5 étoiles depuis son téléphone et peut laisser un commentaire. Tout est anonyme, et rien n'apparaît avant que l'animateur révèle les résultats.</p>
-      </div>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Fin de réunion · anonyme · sans compte</span>
+          <h1 class="hero-title" id="hero-title">Ce temps passé ensemble, <em>il valait combien&nbsp;?</em></h1>
+          <p class="hero-lede">Le ROTI (Return On Time Invested) clôt une réunion en deux minutes. Chacun note de 1 à 5 étoiles ce que la réunion lui a rapporté, depuis son téléphone, et peut laisser un commentaire. Tout est anonyme, et rien n'apparaît avant que l'animateur révèle les résultats.</p>
+          <ol class="hero-steps">
+            <li><span class="hs-num" aria-hidden="true">1</span><span><strong>Créez le ROTI</strong> et affichez son code ou son QR code.</span></li>
+            <li><span class="hs-num" aria-hidden="true">2</span><span><strong>Chacun vote</strong> en secret depuis son téléphone.</span></li>
+            <li><span class="hs-num" aria-hidden="true">3</span><span><strong>Révélez</strong> la moyenne et les commentaires, puis parlez-en.</span></li>
+          </ol>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hv-card">
+            <p class="hv-label">Sprint Review · 13 votes</p>
+            <p class="hv-score">3,8 <span>/ 5</span></p>
+            <p class="hv-stars"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg><span class="hv-star-off"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/></svg></span></p>
+            <ul class="hv-dist"><li><span class="hv-n">5★</span><span class="hv-bar"><i style="--w:50%"></i></span><span class="hv-c">3</span></li><li><span class="hv-n">4★</span><span class="hv-bar"><i style="--w:100%"></i></span><span class="hv-c">6</span></li><li><span class="hv-n">3★</span><span class="hv-bar"><i style="--w:50%"></i></span><span class="hv-c">3</span></li><li><span class="hv-n">2★</span><span class="hv-bar"><i style="--w:17%"></i></span><span class="hv-c">1</span></li><li><span class="hv-n">1★</span><span class="hv-bar"><i style="--w:0%"></i></span><span class="hv-c">0</span></li></ul>
+          </div>
+          <p class="hv-quote">« Enfin une démo avec de vrais utilisateurs. »</p>
+        </div>
+      </section>
       <p class="notice is-error" id="home-error" role="alert" hidden></p>
       <div class="home-grid">
         <form class="panel" id="create-form" novalidate>
