@@ -25,6 +25,10 @@
 
 Le VPN de l'entreprise (proxy Zscaler) bloque GitHub Pages et Firebase : voter depuis son téléphone, hors VPN, via le QR code.
 
+## Tuto vidéo
+
+Un tuto vidéo de 1 min 15, avec sous-titres, est intégré à l'accueil (`site/video/`) : créer un ROTI, voter, révéler, rouvrir les votes.
+
 ## Architecture
 
 Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages, polices système, ni CDN ni traceur. Seul service tiers : Firebase Realtime Database (connexion anonyme), dans le projet Firebase `roti-vleroy`, partagé avec la [Météo du sprint](https://github.com/agileroy/meteo-sprint) et le [Quiz](https://github.com/agileroy/quizz) (joués dans les mêmes rétros).
