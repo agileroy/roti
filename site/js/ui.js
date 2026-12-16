@@ -4,7 +4,7 @@
 import {
   LABELS, MAX_NOTE, STATUS, COMMENT_MAX, labelFor, isValidNote, normalizeCode, isValidCode, notesOf, average,
   formatAverage, nearestNote, distribution, commentsOf, connectedCount, plural, parseMine, addMine, removeMine,
-  formatDate, commentLength, filledPercent,
+  formatDate, commentLength, filledPercent, summaryText,
 } from './roti-core.js?v=__VERSION__';
 
 const $ = (id) => document.getElementById(id);
@@ -505,6 +505,7 @@ export async function startApp(store, { demo = false } = {}) {
       $('reveal').hidden = revealed;
       $('reveal').disabled = !notes.length;
       $('reopen').hidden = !revealed;
+      $('copy-summary').hidden = !revealed;
       $('live-hint').textContent = revealed
         ? 'Votes clos. Rouvrez les votes pour accueillir un retardataire.'
         : (notes.length ? 'Les notes et les commentaires restent cachés jusqu\'à la révélation.' : 'En attente des premiers votes…');
@@ -527,9 +528,17 @@ export async function startApp(store, { demo = false } = {}) {
     teardown = cleanup;
     hostActions.code = code;
     hostActions.title = () => meta?.title || `ROTI ${code}`;
+    hostActions.summary = () => summaryText(meta, data);
   }
 
-  const hostActions = { code: null, title: () => '' };
+  const hostActions = { code: null, title: () => '', summary: () => '' };
+
+  $('copy-summary').addEventListener('click', async () => {
+    const button = $('copy-summary');
+    try { await navigator.clipboard.writeText(hostActions.summary()); button.textContent = 'Synthèse copiée'; }
+    catch { button.textContent = 'Copie impossible ici'; }
+    setTimeout(() => { button.textContent = 'Copier la synthèse'; }, 1800);
+  });
 
   $('reveal').addEventListener('click', async () => {
     $('reveal').disabled = true;

@@ -182,3 +182,20 @@ export function removeMine(list, code) {
 export function formatDate(ms) {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 }
+
+/**
+ * Synthèse à coller dans un compte rendu : titre, date, moyenne, répartition et commentaires.
+ * `meta` = { title, createdAt } ; `data` = { votes, comments }.
+ */
+export function summaryText(meta, data) {
+  const notes = notesOf(data?.votes);
+  const avg = average(notes);
+  const when = Number.isFinite(meta?.createdAt) ? ` · ${formatDate(meta.createdAt)}` : '';
+  const lines = [`ROTI · ${meta?.title || 'sans titre'}${when}`];
+  if (!notes.length) return [...lines, 'Aucun vote.'].join('\n');
+  lines.push(`Moyenne : ${formatAverage(avg)} / ${MAX_NOTE} (${labelFor(nearestNote(avg))}), ${plural(notes.length, 'vote')}`);
+  lines.push(distribution(notes).map((row) => `${row.note} : ${row.count}`).join(' · '));
+  const comments = commentsOf(data?.comments);
+  if (comments.length) lines.push('', 'Commentaires :', ...comments.map((c) => `- ${c}`));
+  return lines.join('\n');
+}
