@@ -61,9 +61,14 @@ L'accueil SHALL lister les ROTI créés dans ce navigateur, du plus récent au p
 - **THEN** la salle est effacée de la base, disparaît de la liste, et un participant qui ouvre son lien voit « Aucun ROTI avec ce code. »
 
 ### Requirement: Purge après 30 jours
-Les salles SHALL être supprimées 30 jours après leur création : n'importe quel navigateur SHALL pouvoir supprimer une salle expirée, et la création d'un ROTI SHALL supprimer les salles expirées. Avant 30 jours, seul l'animateur SHALL pouvoir supprimer sa salle.
+Les salles SHALL être supprimées 30 jours après leur création : n'importe quel navigateur SHALL pouvoir supprimer une salle expirée dont il connaît le code, et la création d'un ROTI SHALL supprimer les salles expirées de la liste « Mes ROTI » de ce navigateur. La liste des codes réservés MUST NOT être lisible en entier : chaque réservation se lit par son code. Avant 30 jours, seul l'animateur SHALL pouvoir supprimer sa salle.
 
 #### Scenario: Salle de 31 jours
-- **GIVEN** une salle créée il y a 31 jours
-- **WHEN** un animateur crée un nouveau ROTI
+- **GIVEN** une salle créée il y a 31 jours, dans la liste « Mes ROTI » de ce navigateur
+- **WHEN** l'animateur crée un nouveau ROTI depuis ce navigateur
 - **THEN** l'ancienne salle et la réservation de son code sont supprimées
+
+#### Scenario: Lister les codes réservés
+- **GIVEN** un navigateur connecté
+- **WHEN** il tente de lire toute la branche `roti/expiry`
+- **THEN** la base refuse la lecture

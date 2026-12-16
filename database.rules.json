@@ -4,8 +4,8 @@
     ".write": false,
     "roti": {
       "expiry": {
-        ".read": "auth != null",
         "$code": {
+          ".read": "auth != null",
           ".write": "auth != null && ((!data.exists() && newData.exists()) || (!newData.exists() && (data.child('hostUid').val() === auth.uid || data.child('createdAt').val() < now - 2592000000)))",
           ".validate": "$code.matches(/^[A-HJKMNP-Z]{4}$/) && newData.hasChildren(['createdAt', 'hostUid'])",
           "createdAt": {

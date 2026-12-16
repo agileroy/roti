@@ -38,22 +38,30 @@ export function createRotiStore(db, { random = cryptoRandom } = {}) {
 
     // ------------------------------------------------------------ Animateur
 
-    /** Supprime les salles de plus de 30 jours (les règles l'autorisent à tous au-delà de ce délai). */
-    async sweepExpired() {
-      const expiry = (await db.get(`${ROOT}/expiry`).catch(() => null)) ?? {};
+    /**
+     * Supprime, parmi les codes donnés (les ROTI de cet appareil), ceux de plus de 30 jours (les règles
+     * l'autorisent à tous au-delà de ce délai). La liste des codes n'est lisible par personne : chaque
+     * réservation se lit par son code.
+     */
+    async sweepExpired(codes = []) {
       const limit = db.serverNow() - ROOM_TTL_MS;
-      const old = Object.entries(expiry).filter(([, e]) => typeof e?.createdAt === 'number' && e.createdAt < limit);
-      await Promise.all(old.map(([code]) =>
+      const entries = await Promise.all([...new Set(codes)].filter(isValidCode).map(async (code) =>
+        [code, await db.get(`${ROOT}/expiry/${code}/createdAt`).catch(() => null)]));
+      const old = entries.filter(([, createdAt]) => typeof createdAt === 'number' && createdAt < limit).map(([code]) => code);
+      await Promise.all(old.map((code) =>
         db.update(ROOT, { [`rooms/${code}`]: null, [`expiry/${code}`]: null }).catch(() => {})));
-      return old.map(([code]) => code);
+      return old;
     },
 
-    /** Crée un ROTI avec un code libre ; le navigateur appelant en devient l'animateur. Renvoie { code, createdAt }. */
-    async createRoom(rawTitle = '') {
+    /**
+     * Crée un ROTI avec un code libre ; le navigateur appelant en devient l'animateur. Renvoie { code, createdAt }.
+     * `mine` : codes des ROTI de cet appareil, dont les expirés sont supprimés au passage.
+     */
+    async createRoom(rawTitle = '', { mine = [] } = {}) {
       const error = validateTitle(rawTitle);
       if (error) throw new Error(error);
       const title = normalizeTitle(rawTitle);
-      await store.sweepExpired();
+      await store.sweepExpired(mine);
       for (let attempt = 0; attempt < 20; attempt += 1) {
         const code = generateCode(random);
         const reserved = await db.claim(`${ROOT}/expiry/${code}`, { createdAt: db.TIMESTAMP, hostUid: db.uid });
