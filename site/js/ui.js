@@ -282,7 +282,7 @@ export async function startApp(store, { demo = false } = {}) {
     $('create-submit').disabled = true;
     $('create-error').textContent = '';
     try {
-      const { code, createdAt } = await store.createRoom($('title-input').value);
+      const { code, createdAt } = await store.createRoom($('title-input').value, { mine: readMine().map((entry) => entry.code) });
       saveMine(addMine(readMine(), code, createdAt));
       $('title-input').value = '';
       go({ animer: code });

@@ -214,20 +214,32 @@ test('Mes ROTI : résumé, suppression par l\'animateur', async () => {
   assert.equal(await host.store.summary(code), null);
 });
 
-test('purge : salles de plus de 30 jours supprimées par n\'importe qui, pas avant', async () => {
+test('purge : le ménage de l\'animateur supprime ses ROTI de plus de 30 jours, pas les autres', async () => {
   const { server, make, tick } = setup();
   const host = make('host');
   const { code: oldCode } = await host.store.createRoom('Ancien');
-  tick(ROOM_TTL_MS - 1000);
   const other = make('other');
-  assert.equal(await other.store.deleteRoom(oldCode), false);
-  const { code: recent } = await other.store.createRoom('Récent');
+  const { code: foreign } = await other.store.createRoom('Étranger');
+  tick(ROOM_TTL_MS - 1000);
+  assert.equal(await other.store.deleteRoom(oldCode), false, 'pas avant 30 jours');
+  const { code: recent } = await host.store.createRoom('Récent', { mine: [oldCode] });
   assert.ok(server.read(room(oldCode)), 'pas encore expiré');
   tick(2000);
-  await other.store.createRoom('Nouveau');
+  await host.store.createRoom('Nouveau', { mine: [oldCode, recent] });
   assert.equal(server.read(room(oldCode)), null, 'expiré, purgé à la création');
   assert.equal(server.read(`${ROOT}/expiry/${oldCode}`), null);
-  assert.ok(server.read(room(recent)));
+  assert.ok(server.read(room(recent)), 'récent gardé');
+  assert.ok(server.read(room(foreign)), 'le ROTI d\'un autre appareil n\'est pas touché par ce ménage');
+  assert.equal(await other.store.deleteRoom(foreign), true, 'mais n\'importe qui peut l\'effacer après 30 jours');
+});
+
+test('la liste des codes de ROTI n\'est lisible par personne ; une réservation se lit par son code', async () => {
+  const { make } = setup();
+  const host = make('host');
+  const { code } = await host.store.createRoom('Secret');
+  const other = make('other');
+  await assert.rejects(() => other.db.get(`${ROOT}/expiry`));
+  assert.equal(typeof await other.db.get(`${ROOT}/expiry/${code}/createdAt`), 'number');
 });
 
 test('codes déjà pris : un autre code est tiré', async () => {

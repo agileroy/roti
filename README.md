@@ -18,7 +18,7 @@
 - **Vote** : 5 étoiles, chacune avec son libellé, enregistrée au clic ; un commentaire facultatif (500 caractères au plus). Note et commentaire se changent jusqu'à la révélation.
 - **Anonymat** : la note et le commentaire sont stockés séparément, sans lien lisible par un autre que leur auteur. Personne, pas même l'animateur, ne peut savoir quel commentaire va avec quelle note.
 - **Révélation** : avant, l'écran de l'animateur n'affiche que le nombre de votes, de commentaires et de participants connectés. « Révéler » fige les votes et affiche d'un coup, sur tous les écrans, la moyenne (« 3,8 / 5 »), la répartition des notes et les commentaires. « Rouvrir les votes » accueille un retardataire ; tout redevient caché jusqu'à la révélation suivante.
-- **Mes ROTI** : l'accueil liste les ROTI créés dans ce navigateur (titre, date, nombre de votes, état), à rouvrir ou à supprimer. Les salles sont supprimées automatiquement après 30 jours.
+- **Mes ROTI** : l'accueil liste les ROTI créés dans ce navigateur (titre, date, nombre de votes, état), à rouvrir ou à supprimer. Les salles sont supprimées 30 jours après leur création : à la création d'un ROTI, ce navigateur supprime ceux de sa liste qui ont expiré (et n'importe qui peut supprimer une salle expirée dont il a le code). La liste des codes réservés n'est lisible par personne.
 - **Mode démo** : avec `?demo` dans l'adresse, l'outil fonctionne sans Firebase, entre les onglets d'un même navigateur (un onglet animateur, d'autres onglets participants).
 
 ## Réseau d'entreprise
@@ -43,7 +43,7 @@ Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages, police
 Données de la branche `roti` :
 
 ```
-roti/expiry/{code}                     { createdAt, hostUid }   réservation du code, purge à 30 jours
+roti/expiry/{code}                     { createdAt, hostUid }   réservation du code (lisible par son code seulement), purge à 30 jours
 roti/rooms/{code}/meta                 { hostUid, createdAt, title, status: open | revealed }
 roti/rooms/{code}/votes/{uid}          note de 1 à 5
 roti/rooms/{code}/comments/{cid}       texte du commentaire (identifiant aléatoire, sans auteur)
