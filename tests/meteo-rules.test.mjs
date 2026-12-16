@@ -55,6 +55,8 @@ test('fichier : clé d\'animation sans lecture, historique en totaux, votes de 1
   assert.ok(!vote.includes('=== 0') && !vote.includes('=== 6'));
   assert.match(meteo.sessions.$code['.write'], /now - 2592000000/);
   assert.match(meteo.expiry.$code['.write'], /now - 2592000000/);
+  assert.equal(meteo.expiry['.read'], undefined, 'la liste des codes réservés ne se lit pas');
+  assert.equal(meteo.expiry.$code['.read'], 'auth != null', 'une réservation se lit par son code');
   assert.equal(meteo.sessions.$code['.read'], undefined, 'pas de lecture globale de la salle');
   assert.deepEqual(meteo.$other, { '.validate': false });
 });
@@ -178,4 +180,13 @@ test('purge : une salle expirée se supprime par n\'importe qui, sans toucher à
   await rejects(passant.remove(team()));
   await anim.remove(team());
   assert.equal(server.read(team()), null);
+});
+
+test('meteo : la liste des codes réservés n\'est lisible par personne, une réservation se lit par son code', async () => {
+  const { db } = setup();
+  const anim = db('anim');
+  await anim.set('meteo/expiry/KRTW', { createdAt: anim.TIMESTAMP, hostUid: 'anim' });
+  const other = db('autre');
+  await rejects(other.get('meteo/expiry'));
+  assert.equal(typeof await other.get('meteo/expiry/KRTW/createdAt'), 'number');
 });

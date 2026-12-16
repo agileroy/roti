@@ -121,3 +121,12 @@ test('battle royale : vies, duels et résultats écrits par l\'animateur seul', 
   await rejects(host.set(`${game}/battle/results/0/alice`, { lost: false, reason: 'cheat', lives: 3 }));
   assert.equal(server.read(`${game}/battle/lives/bob`), 2);
 });
+
+test('quizz : la liste des codes réservés n\'est lisible par personne, une réservation se lit par son code', async () => {
+  const { db } = setup();
+  const host = db('host');
+  await createGame(host);
+  const other = db('other');
+  await rejects(other.get('quizz/expiry'));
+  assert.equal(typeof await other.get(`quizz/expiry/${CODE}/createdAt`), 'number');
+});
