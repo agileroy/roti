@@ -14,9 +14,9 @@ test('fichier JSON formaté sur deux espaces', () => {
   assert.equal(text, `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
 });
 
-test('projet partagé avec la météo et le quiz : exactement les branches roti, meteo et quizz, tout le reste est fermé', () => {
+test('projet partagé avec la météo, le quiz et le vote de confiance : exactement les branches roti, meteo, quizz et confiance, tout le reste est fermé', () => {
   assert.equal(ROOT, 'roti');
-  assert.deepEqual(Object.keys(rules).sort(), ['.read', '.write', 'meteo', 'quizz', 'roti']);
+  assert.deepEqual(Object.keys(rules).sort(), ['.read', '.write', 'confiance', 'meteo', 'quizz', 'roti']);
   assert.equal(rules['.read'], false);
   assert.equal(rules['.write'], false);
 });
@@ -32,6 +32,12 @@ test('la branche quizz ne fait référence qu\'à elle-même', () => {
   const paths = JSON.stringify(rules.quizz).match(/root\.child\('[^']*/g) ?? [];
   assert.ok(paths.length > 0);
   for (const path of paths) assert.ok(path.startsWith("root.child('quizz/"), path);
+});
+
+test('la branche confiance ne fait référence qu\'à elle-même', () => {
+  const paths = JSON.stringify(rules.confiance).match(/root\.child\('[^']*/g) ?? [];
+  assert.ok(paths.length > 0);
+  for (const path of paths) assert.ok(path.startsWith("root.child('confiance/"), path);
 });
 
 test('la branche meteo ne fait référence qu\'à elle-même', () => {

@@ -31,14 +31,14 @@ Un tuto vidéo de 1 min 15, avec sous-titres, est intégré à l'accueil (`site/
 
 ## Architecture
 
-Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages, polices système, ni CDN ni traceur. Seul service tiers : Firebase Realtime Database (connexion anonyme), dans le projet Firebase `roti-vleroy`, partagé avec la [Météo du sprint](https://github.com/agileroy/meteo-sprint) et le [Quiz](https://github.com/agileroy/quizz) (joués dans les mêmes rétros).
+Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages, polices système, ni CDN ni traceur. Seul service tiers : Firebase Realtime Database (connexion anonyme), dans le projet Firebase `roti-vleroy`, partagé avec la [Météo du sprint](https://github.com/agileroy/meteo-sprint), le [Quiz](https://github.com/agileroy/quizz) (joués dans les mêmes rétros) et le [Vote de confiance](https://github.com/agileroy/vote-confiance).
 
 - `site/js/roti-core.js` : logique pure (libellés, code de salle, validations, moyenne, répartition, liste « Mes ROTI »), testée avec Node.js ;
 - `site/js/roti-store.js` : actions sur la base (création, purge, vote, commentaire, révélation, réouverture, suppression, présence) ; chaque rôle ne lit que les nœuds qui lui sont permis ;
 - `site/js/firebase-db.js` (seul module qui parle à Firebase), `site/js/memory-db.js` (même interface en mémoire, pour les tests et le mode démo), `site/js/firebase-config.js` ;
 - `site/js/ui.js` : accueil, vue participant et vue animateur ; `site/js/theme.js` : thème clair ou sombre ; `site/js/app.js` : point d'entrée ;
 - `site/vendor/qrcode-generator-1.4.4.js` : QR code de la salle (licence MIT) ;
-- `database.rules.json` : règles de sécurité de la base, avec la branche `roti`, la branche `meteo` de la Météo du sprint et la branche `quizz` du Quiz (projet désigné par `firebase.json` et `.firebaserc`). Ce dépôt est le seul à publier les règles du projet : toute modification des branches `meteo` et `quizz` se fait ici, avec leurs tests (`tests/meteo-rules.test.mjs`, `tests/quizz-rules.test.mjs`), puis le fichier est recopié dans `tests/database.rules.json` du dépôt concerné. Elles sont publiées automatiquement à chaque push sur `main`, après les tests, par le job `rules` du workflow (Firebase CLI avec le compte de service du secret `FIREBASE_SERVICE_ACCOUNT`) ; sans ce secret, le job est sauté avec un avertissement et les règles sont à publier à la main dans la console Firebase.
+- `database.rules.json` : règles de sécurité de la base, avec la branche `roti`, la branche `meteo` de la Météo du sprint, la branche `quizz` du Quiz et la branche `confiance` du Vote de confiance (projet désigné par `firebase.json` et `.firebaserc`). Ce dépôt est le seul à publier les règles du projet : toute modification des branches `meteo`, `quizz` et `confiance` se fait ici, avec leurs tests (`tests/meteo-rules.test.mjs`, `tests/quizz-rules.test.mjs`, `tests/confiance-rules.test.mjs`), puis le fichier est recopié dans `tests/database.rules.json` du dépôt concerné. Elles sont publiées automatiquement à chaque push sur `main`, après les tests, par le job `rules` du workflow (Firebase CLI avec le compte de service du secret `FIREBASE_SERVICE_ACCOUNT`) ; sans ce secret, le job est sauté avec un avertissement et les règles sont à publier à la main dans la console Firebase.
 
 Données de la branche `roti` :
 
