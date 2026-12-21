@@ -130,3 +130,19 @@ test('quizz : la liste des codes réservés n\'est lisible par personne, une ré
   await rejects(other.get('quizz/expiry'));
   assert.equal(typeof await other.get(`quizz/expiry/${CODE}/createdAt`), 'number');
 });
+
+test('images : adresse https ou fichier fourni avec le quiz (themes/img/), dans le thème comme dans la partie', async () => {
+  const { db } = setup();
+  const alice = db('alice');
+  const theme = (img) => ({ meta: { title: 'Test', count: 1, updatedAt: alice.TIMESTAMP, owner: 'alice' }, questions: [{ ...QUESTION, c: 1, img }] });
+  await alice.set('quizz/themes/test', theme('https://exemple.org/drapeau.png'));
+  await alice.set('quizz/themes/test', theme('themes/img/drapeau-japon.svg'));
+  for (const bad of ['http://exemple.org/x.png', 'javascript:alert(1)', 'themes/img/../x.svg', 'themes/img/x.exe', '', 'https://' + 'a'.repeat(500)]) {
+    await rejects(alice.set('quizz/themes/test', theme(bad)));
+  }
+  const host = db('host');
+  assert.ok(await host.claim(`quizz/expiry/${CODE}`, { createdAt: host.TIMESTAMP, hostUid: host.uid }));
+  const meta = { hostUid: host.uid, createdAt: 1, themeId: 'test', title: 'Test', total: 1, status: 'lobby' };
+  await rejects(host.update(game, { meta, questions: [{ ...QUESTION, img: 'javascript:alert(1)' }], secret: [{ c: 1 }] }));
+  await host.update(game, { meta, questions: [{ ...QUESTION, img: 'themes/img/drapeau-japon.svg' }], secret: [{ c: 1 }] });
+});
