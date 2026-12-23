@@ -172,3 +172,13 @@ test('revanche : seul l\'animateur la propose et donne le nouveau code ; chaque 
   await host.set(`${game}/meta/next`, 'MJYY');
   await host.remove(`${game}/meta/replay`);
 });
+
+test('mode de jeu : classique, battle royale ou enfants, rien d\'autre', async () => {
+  const { db } = setup();
+  const host = db('host');
+  assert.ok(await host.claim(`quizz/expiry/${CODE}`, { createdAt: host.TIMESTAMP, hostUid: host.uid }));
+  const meta = { hostUid: host.uid, createdAt: 1, themeId: 'test', title: 'Test', total: 1, status: 'lobby' };
+  await host.update(game, { meta, questions: [QUESTION], secret: [{ c: 1 }] });
+  for (const mode of ['classic', 'battle', 'kids']) await host.set(`${game}/meta/mode`, mode);
+  for (const bad of ['enfants', 'KIDS', '']) await rejects(host.set(`${game}/meta/mode`, bad));
+});
