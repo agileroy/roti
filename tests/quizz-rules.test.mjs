@@ -146,3 +146,29 @@ test('images : adresse https ou fichier fourni avec le quiz (themes/img/), dans 
   await rejects(host.update(game, { meta, questions: [{ ...QUESTION, img: 'javascript:alert(1)' }], secret: [{ c: 1 }] }));
   await host.update(game, { meta, questions: [{ ...QUESTION, img: 'themes/img/drapeau-japon.svg' }], secret: [{ c: 1 }] });
 });
+
+test('revanche : seul l\'animateur la propose et donne le nouveau code ; chaque joueur ne donne que sa propre réponse', async () => {
+  const { db } = setup();
+  const host = db('host');
+  assert.ok(await host.claim(`quizz/expiry/${CODE}`, { createdAt: host.TIMESTAMP, hostUid: host.uid }));
+  const meta = { hostUid: host.uid, createdAt: 1, themeId: 'test', title: 'Test', total: 1, status: 'end' };
+  await host.update(game, { meta, questions: [QUESTION], secret: [{ c: 1 }] });
+  const alice = db('alice');
+  const bob = db('bob');
+  await alice.set(`${game}/players/alice`, { pseudo: 'Alice', avatar: '🦊', joinedAt: alice.TIMESTAMP });
+  await bob.set(`${game}/players/bob`, { pseudo: 'Bob', avatar: '🐼', joinedAt: bob.TIMESTAMP });
+
+  await rejects(alice.set(`${game}/meta/replay`, true));
+  await host.set(`${game}/meta/replay`, true);
+  await rejects(host.set(`${game}/meta/replay`, 'oui'));
+
+  await alice.set(`${game}/players/alice/rematch`, true);
+  await bob.set(`${game}/players/bob/rematch`, false);
+  await rejects(alice.set(`${game}/players/bob/rematch`, true));
+  await rejects(alice.set(`${game}/players/alice/rematch`, 1));
+
+  await rejects(alice.set(`${game}/meta/next`, 'ABCD'));
+  for (const bad of ['abcd', 'ABC', 'ABCDE', 'ABCI', 'AB1D']) await rejects(host.set(`${game}/meta/next`, bad));
+  await host.set(`${game}/meta/next`, 'MJYY');
+  await host.remove(`${game}/meta/replay`);
+});
