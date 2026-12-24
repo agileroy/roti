@@ -14,9 +14,9 @@ test('fichier JSON formaté sur deux espaces', () => {
   assert.equal(text, `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
 });
 
-test('projet partagé avec la météo, le quiz et le vote de confiance : exactement les branches roti, meteo, quizz et confiance, tout le reste est fermé', () => {
+test('projet partagé avec la météo, le quiz, le vote de confiance et le delegation poker : exactement les branches roti, meteo, quizz, confiance et delegation, tout le reste est fermé', () => {
   assert.equal(ROOT, 'roti');
-  assert.deepEqual(Object.keys(rules).sort(), ['.read', '.write', 'confiance', 'meteo', 'quizz', 'roti']);
+  assert.deepEqual(Object.keys(rules).sort(), ['.read', '.write', 'confiance', 'delegation', 'meteo', 'quizz', 'roti']);
   assert.equal(rules['.read'], false);
   assert.equal(rules['.write'], false);
 });
