@@ -739,6 +739,136 @@
       "$other": {
         ".validate": false
       }
+    },
+    "delegation": {
+      "expiry": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || (!newData.exists() && (data.child('hostUid').val() === auth.uid || data.child('createdAt').val() < now - 15552000000)))",
+          ".validate": "$code.matches(/^[A-HJKMNP-Z]{4}$/) && newData.hasChildren(['createdAt', 'hostUid'])",
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "hostUid": {
+            ".validate": "newData.isString() && newData.val() === auth.uid"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "rooms": {
+        "$code": {
+          ".write": "auth != null && !newData.exists() && (data.child('meta/hostUid').val() === auth.uid || !root.child('delegation/expiry/' + $code).exists() || root.child('delegation/expiry/' + $code + '/createdAt').val() < now - 15552000000)",
+          "meta": {
+            ".read": "auth != null",
+            ".write": "auth != null && ((!data.exists() && root.child('delegation/expiry/' + $code + '/hostUid').val() === auth.uid) || (data.exists() && data.child('hostUid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['hostUid', 'createdAt', 'status', 'round']) && newData.child('hostUid').val() === auth.uid && (newData.child('status').val() === 'idle' || (newData.child('round').val() !== '0' && newData.child('decision').exists()))",
+            "hostUid": {
+              ".validate": "newData.isString()"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === root.child('delegation/expiry/' + $code + '/createdAt').val()))"
+            },
+            "title": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "status": {
+              ".validate": "newData.isString() && newData.val().matches(/^(idle|open|revealed)$/)"
+            },
+            "round": {
+              ".validate": "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]?)$/) && ((!data.exists() && newData.val() === '0') || (data.exists() && newData.val() === data.val()) || (data.exists() && newData.val() !== '0' && data.parent().child('status').val() !== 'open' && newData.parent().child('status').val() === 'open' && !root.child('delegation/rooms/' + $code + '/rounds/' + newData.val()).exists()))"
+            },
+            "decision": {
+              ".validate": "newData.isString() && ((data.exists() && newData.val() === data.val()) || newData.parent().parent().child('decisions').child(newData.val()).exists())"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "decisions": {
+            ".read": "auth != null",
+            "$did": {
+              ".write": "auth != null && root.child('delegation/rooms/' + $code + '/meta/hostUid').val() === auth.uid",
+              ".validate": "$did.matches(/^[a-z0-9]{8}$/) && newData.hasChildren(['title', 'order'])",
+              "title": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
+              "order": {
+                ".validate": "newData.isNumber()"
+              },
+              "level": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7 && newData.val() % 1 === 0"
+              },
+              "manager": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7 && newData.val() % 1 === 0"
+              },
+              "team": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7"
+              },
+              "round": {
+                ".validate": "newData.isString() && newData.val().matches(/^[1-9][0-9]?$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "people": {
+            ".read": "auth != null",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('delegation/rooms/' + $code + '/meta').exists()",
+              ".validate": "newData.hasChildren(['name', 'manager'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+              },
+              "manager": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "rounds": {
+            "$n": {
+              ".validate": "$n.matches(/^[1-9][0-9]?$/)",
+              "votes": {
+                ".read": "auth != null && (root.child('delegation/rooms/' + $code + '/meta/hostUid').val() === auth.uid || root.child('delegation/rooms/' + $code + '/meta/round').val() !== $n || root.child('delegation/rooms/' + $code + '/meta/status').val() === 'revealed')",
+                ".write": "auth != null && !newData.exists() && root.child('delegation/rooms/' + $code + '/meta/hostUid').val() === auth.uid",
+                "$uid": {
+                  ".read": "auth != null && auth.uid === $uid",
+                  ".write": "auth != null && auth.uid === $uid && root.child('delegation/rooms/' + $code + '/meta/round').val() === $n && root.child('delegation/rooms/' + $code + '/meta/status').val() === 'open' && root.child('delegation/rooms/' + $code + '/people/' + auth.uid).exists()",
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7 && newData.val() % 1 === 0"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "participants": {
+            ".read": "auth != null && root.child('delegation/rooms/' + $code + '/meta/hostUid').val() === auth.uid",
+            "$uid": {
+              "connections": {
+                "$connId": {
+                  ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('delegation/rooms/' + $code + '/meta').exists())",
+                  ".validate": "newData.val() === true"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
     }
   }
 }

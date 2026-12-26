@@ -16,8 +16,8 @@ context: |
   et les supprimer ; les salles sont supprimées automatiquement après 30 jours.
   Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/roti/), sans serveur à maintenir.
   Temps réel : Firebase Realtime Database (offre gratuite, connexion anonyme) dans le projet Firebase
-  roti-vleroy, partagé avec la météo du sprint (dépôt meteo-sprint), le quiz (dépôt quizz) et le vote de confiance (dépôt
-  vote-confiance) ; database.rules.json contient les branches roti, meteo, quizz et confiance, dont ce dépôt est le seul éditeur, et est publié automatiquement par GitHub Actions après les tests (secret FIREBASE_SERVICE_ACCOUNT).
+  roti-vleroy, partagé avec la météo du sprint (dépôt meteo-sprint), le quiz (dépôt quizz), le vote de confiance (dépôt
+  vote-confiance) et le delegation poker (dépôt delegation-poker) ; database.rules.json contient les branches roti, meteo, quizz, confiance et delegation, dont ce dépôt est le seul éditeur, et est publié automatiquement par GitHub Actions après les tests (secret FIREBASE_SERVICE_ACCOUNT).
   Aucun autre service tiers (ni police web, ni CDN, ni traceur, ni publicité).
   N'utiliser que HTTPS (port 443).
   Le VPN de l'entreprise (proxy Zscaler) bloque GitHub Pages et Firebase : les participants votent depuis
