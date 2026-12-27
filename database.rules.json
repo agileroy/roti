@@ -869,6 +869,198 @@
       "$other": {
         ".validate": false
       }
+    },
+    "personalmap": {
+      "devices": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['person', 'secret']) && newData.child('person').isString() && newData.child('person').val().matches(/^[0-9a-f]{32}$/) && newData.child('secret').isString() && root.child('personalmap/persons/' + newData.child('person').val() + '/secret').val() === newData.child('secret').val()",
+          "person": {
+            ".validate": "newData.isString()"
+          },
+          "secret": {
+            ".validate": "newData.isString()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "persons": {
+        "$pid": {
+          ".validate": "$pid.matches(/^[0-9a-f]{32}$/)",
+          "secret": {
+            ".write": "auth != null && !data.exists() && newData.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)"
+          },
+          "map": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid",
+            ".write": "auth != null && ((!newData.exists() && root.child('personalmap/expiry/persons/' + $pid + '/seen').exists() && root.child('personalmap/expiry/persons/' + $pid + '/seen').val() < now - 31536000000) || (root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid))",
+            ".validate": "newData.isString() && newData.val().length <= 40000"
+          },
+          "photos": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid",
+            ".write": "auth != null && ((!newData.exists() && root.child('personalmap/expiry/persons/' + $pid + '/seen').exists() && root.child('personalmap/expiry/persons/' + $pid + '/seen').val() < now - 31536000000) || (root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid))",
+            "$slot": {
+              ".validate": "$slot.matches(/^[0-5]$/) && newData.isString() && newData.val().length <= 140000"
+            }
+          },
+          "teams": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid",
+            ".write": "auth != null && ((!newData.exists() && root.child('personalmap/expiry/persons/' + $pid + '/seen').exists() && root.child('personalmap/expiry/persons/' + $pid + '/seen').val() < now - 31536000000) || (root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid))",
+            "$tid": {
+              ".validate": "$tid.matches(/^[0-9a-f]{32}$/) && newData.isString() && newData.val().length <= 3000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "expiry": {
+        "persons": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "seen"
+          ],
+          "$pid": {
+            ".write": "auth != null && ((data.exists() && !newData.exists() && data.child('seen').val() < now - 31536000000) || (root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid))",
+            ".validate": "newData.hasChildren(['seen'])",
+            "seen": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "teams": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "seen"
+          ],
+          "$tid": {
+            ".write": "auth != null && ((data.exists() && !newData.exists() && data.child('seen').val() < now - 31536000000) || (root.child('personalmap/devices/' + auth.uid).exists() && ((newData.exists() && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active') || (!newData.exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()))))",
+            ".validate": "newData.hasChildren(['seen'])",
+            "seen": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "invites": {
+        "$iid": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && ((!data.exists() && newData.exists() && root.child('personalmap/teams/' + newData.child('team').val() + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()) || (data.exists() && !newData.exists() && root.child('personalmap/teams/' + data.child('team').val() + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()))",
+          ".validate": "$iid.matches(/^[0-9a-f]{32}$/) && newData.hasChildren(['team', 'wrap'])",
+          "team": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)"
+          },
+          "wrap": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "teams": {
+        "$tid": {
+          ".write": "auth != null && data.exists() && !newData.exists() && ((root.child('personalmap/expiry/teams/' + $tid + '/seen').exists() && root.child('personalmap/expiry/teams/' + $tid + '/seen').val() < now - 31536000000) || (root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()))",
+          ".validate": "$tid.matches(/^[0-9a-f]{32}$/)",
+          "meta": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active'",
+            ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && newData.exists() && ((!data.exists() && newData.child('host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()) || data.child('host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val())",
+            ".validate": "newData.hasChildren(['host', 'createdAt', 'approval', 'name'])",
+            "host": {
+              ".validate": "newData.isString() && ((!data.exists() && newData.val() === root.child('personalmap/devices/' + auth.uid).child('person').val()) || newData.val() === data.val() || (data.exists() && root.child('personalmap/teams/' + $tid + '/members/' + newData.val() + '/status').val() === 'active'))"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === now))"
+            },
+            "approval": {
+              ".validate": "newData.isBoolean()"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 1000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "code": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()",
+            ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()",
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "members": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active'",
+            "$pid": {
+              ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid",
+              ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && ((root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val() && (newData.exists() || root.child('personalmap/devices/' + auth.uid).child('person').val() !== $pid)) || (root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid && ((data.exists() && !newData.exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() !== root.child('personalmap/devices/' + auth.uid).child('person').val()) || (data.exists() && newData.child('status').val() === data.child('status').val()) || (!data.exists() && newData.child('invite').isString() && root.child('personalmap/invites/' + newData.child('invite').val() + '/team').val() === $tid && (newData.child('status').val() === 'pending' || root.child('personalmap/teams/' + $tid + '/meta/approval').val() === false)))))",
+              ".validate": "newData.hasChildren(['status', 'name'])",
+              "status": {
+                ".validate": "newData.isString() && newData.val().matches(/^(active|pending)$/)"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 600"
+              },
+              "invite": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "maps": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active'",
+            "$pid": {
+              ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && ((root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active') || (!newData.exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()))",
+              ".validate": "newData.isString() && newData.val().length <= 40000"
+            }
+          },
+          "photos": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active'",
+            "$pid": {
+              ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && ((root.child('personalmap/devices/' + auth.uid).child('person').val() === $pid && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active') || (!newData.exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()))",
+              "$slot": {
+                ".validate": "$slot.matches(/^[0-5]$/) && newData.isString() && newData.val().length <= 140000"
+              }
+            }
+          },
+          "stage": {
+            ".read": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/members/' + root.child('personalmap/devices/' + auth.uid).child('person').val() + '/status').val() === 'active'",
+            ".write": "auth != null && root.child('personalmap/devices/' + auth.uid).exists() && root.child('personalmap/teams/' + $tid + '/meta/host').val() === root.child('personalmap/devices/' + auth.uid).child('person').val()",
+            ".validate": "newData.hasChildren(['order', 'index', 'until'])",
+            "order": {
+              ".validate": "newData.isString() && newData.val().length <= 3400"
+            },
+            "index": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100"
+            },
+            "until": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
     }
   }
 }
